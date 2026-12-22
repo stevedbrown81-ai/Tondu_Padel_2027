@@ -8,15 +8,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tondu Padel">
 <title>Tondu Padel League 2027</title>
+<meta name="description" content="Live tables, fixtures and rules for the 2027 season.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tondu Padel League 2027">
+<meta property="og:description" content="Live tables, fixtures and rules. 32 pairs, three leagues.">
+<meta property="og:url" content="https://stevedbrown81-ai.github.io/Tondu_Padel_2027/">
+<meta property="og:image" content="https://stevedbrown81-ai.github.io/Tondu_Padel_2027/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="app.json">
 <link rel="icon" href="tondu-badge.png">
-<link rel="apple-touch-icon" href="tondu-badge.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#0A1838; --deep:#0F2250; --raise:#15306B; --crest:#2550B8;
-  --chalk:#F4F6FA; --mute:#A3B0CE; --dim:#6F7EA3;
+  --chalk:#F4F6FA; --mute:#A3B0CE; --dim:#93A2C6;
   --gold:#F2A53A; --gold-ink:#2A1A00; --red:#E5534A;
   --line:rgba(244,246,250,.09); --line2:rgba(244,246,250,.16);
   --display:"Big Shoulders Display", "Barlow", system-ui, sans-serif;
@@ -285,8 +294,7 @@ dialog.closing::backdrop{opacity:0}
 html,body{background:var(--night)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-main,.switch-bar,.hero,.wrap{position:relative;z-index:1}
-.switch-bar{z-index:20}
+main,.hero,.wrap{position:relative;z-index:1}
 
 .hero{display:block;padding:0;position:relative;overflow:hidden;min-height:330px}
 .hero-bg{position:absolute;inset:0}
@@ -399,14 +407,77 @@ main,.switch-bar,.hero,.wrap{position:relative;z-index:1}
 .del-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .del-row .btn{width:100%;margin:0;height:46px;font-size:15px}
 .btn.danger.solid{background:var(--red);color:#fff;border:0;box-shadow:none}
+
+/* ================= Version 2 ================= */
+.season[hidden],.me[hidden]{display:none}
+/* Once the season starts the header shrinks so the scores come first */
+.compact .hero{min-height:0}
+.compact .hero-in{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;padding-bottom:20px}
+.compact .hero-top{display:contents}
+.compact .season-chip{display:none}
+.compact .crest{grid-column:1;grid-row:1;margin:0}
+.compact .hero .badge{width:66px}
+.compact .halo{width:120px;height:120px}
+.compact .title{grid-column:2;grid-row:1;margin:0;font-size:33px;max-width:8.5ch}
+.compact .lock{grid-column:3;grid-row:1}
+.compact .season{margin:0;padding:0 2px 2px;background:none;box-shadow:none}
+.compact .season .track{margin-top:20px}
+.compact .season-ends{display:none}
+.compact .season-msg{margin-top:12px;font-size:14.5px}
+.inner .season,.inner .me{display:none}
+
+.me{margin:14px 0 4px;padding:16px;position:relative;overflow:hidden}
+.me-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.me-pos{font:900 66px/.8 var(--display);color:var(--gold);letter-spacing:-1px}
+.me-pos sup{font-size:25px;vertical-align:top;position:relative;top:-3px;margin-left:2px;letter-spacing:0}
+.me-names{font-weight:700;font-size:16px;line-height:1.25}
+.me-names small{display:block;font-weight:500;font-size:13.5px;color:var(--mute);margin-top:3px}
+.me-pts{text-align:right;font:900 34px/1 var(--display)} .me-pts small{display:block;font:500 12.5px/1.2 var(--body);color:var(--mute)}
+.me-say{margin:14px 0 0;font-size:16px;line-height:1.4} .me-say b{color:var(--gold);font-weight:600}
+.pips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:14px 0 0}
+.pips i{height:30px;border-radius:7px;display:grid;place-items:center;font:800 15px/1 var(--display);font-style:normal;background:rgba(0,0,0,.25);color:var(--mute);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.pips i.W{background:var(--gold);color:var(--gold-ink);box-shadow:none}
+.pips i.B{color:var(--gold)}
+.intro-pips i{animation:pip .5s var(--ease) both;animation-delay:calc(var(--k)*55ms)}
+@keyframes pip{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+.me-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.me-foot button{border:0;background:transparent;padding:12px 0;margin:-6px 0 -10px;font-weight:600;font-size:14.5px;color:var(--gold)}
+.me-foot button+button{color:var(--mute)}
+.me h2{font:800 23px/1.05 var(--display);margin:0} .me h2+p{margin:5px 0 0;color:var(--mute);font-size:14.5px}
+
+.race{margin-top:26px;padding:16px 14px 12px}
+.race h2{font:800 23px/1 var(--display);margin:0} .race>p{margin:5px 0 8px;font-size:14px;color:var(--mute)}
+.race svg{display:block;width:100%;height:auto;overflow:visible}
+.race path{fill:none;stroke:#5C74B4;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:.6;transition:opacity .3s,stroke .3s}
+.race g.on path{stroke:var(--gold);stroke-width:4;opacity:1}
+.race circle{fill:#5C74B4;stroke:var(--deep);stroke-width:2} .race g.on circle{fill:var(--gold)}
+.race text{font:600 12.5px var(--body);fill:var(--mute)} .race g.on text{fill:var(--gold);font-weight:700}
+.race text.ax{font-weight:500;fill:var(--dim)}
+.race g[data-p]{cursor:pointer;outline-offset:3px}
+.race.go path{stroke-dasharray:1;animation:runin 1.7s var(--ease) both}
+@keyframes runin{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+.lineup{display:grid;gap:8px;margin-top:14px}
+.lineup button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;text-align:left;background:var(--deep);box-shadow:var(--lift);border-radius:16px;padding:12px 16px;min-height:60px;font-weight:600;font-size:15.5px;line-height:1.3}
+.lineup button small{display:block;font-size:15px;font-weight:500;color:var(--mute)}
+.lineup button em{font:600 13px var(--body);color:var(--mute)}
+.lineup button.mine{box-shadow:var(--lift),0 0 0 1.5px var(--gold)} .lineup button.mine em{color:var(--gold)}
+.loading{padding:60px 0;text-align:center;color:var(--mute)}
+.preview button{border:0;background:rgba(42,26,0,.14);border-radius:99px;padding:7px 13px;margin:6px 3px 2px;font-size:13px;font-weight:600}
+.preview button[aria-pressed=true]{background:var(--gold-ink);color:var(--gold)}
+/* Opening film: fills a phone, sits centred on wider screens */
+.splash{background:var(--night)}
+.splash video{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;-webkit-mask-image:none;mask-image:none}
+@media (min-aspect-ratio:3/4){.splash video{width:auto;height:100vh;aspect-ratio:9/16;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
+.splash.out video{transform:scale(1.06)}
 </style>
 </head>
 <body>
 <div class="splash" id="splash" hidden aria-hidden="true">
-  <video id="introVid" src="intro.mp4" muted playsinline preload="auto"></video>
+  <video id="introVid" src="intro.mp4?v=2" muted playsinline preload="auto"></video>
   <button class="skip" id="skipIntro" tabindex="-1">Skip</button>
 </div>
-<div class="preview" id="previewStrip" hidden>Preview with sample scores. The real league starts with an empty table.</div>
+<div class="preview" id="previewStrip" hidden>Preview with made-up scores<br><button data-demo="mid" aria-pressed="true">Mid-season</button><button data-demo="now" aria-pressed="false">Before it starts</button><button id="replay">Replay opening</button></div>
 
 <header class="hero intro" id="hero">
   <div class="hero-bg" aria-hidden="true">
@@ -428,7 +499,7 @@ main,.switch-bar,.hero,.wrap{position:relative;z-index:1}
     <h1 class="title">Tondu Padel League</h1>
   </div>
 </header>
-<div class="wrap"><section class="season raised intro" id="season" aria-label="Season progress"></section></div>
+<div class="wrap"><section class="season raised intro" id="season" aria-label="Season progress"></section><section class="me raised" id="me" aria-label="Your pair"></section></div>
 
 <div class="switch-bar" id="switchBar">
   <div class="wrap">
@@ -493,7 +564,7 @@ main,.switch-bar,.hero,.wrap{position:relative;z-index:1}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script type="module">
 /* ---------------- Data ---------------- */
 const CFG = window.TONDU_CONFIG || {};
@@ -542,7 +613,7 @@ const parseId = id => { const [L,a,b]=id.split("-"); return {L,a:+a,b:+b}; };
 /* ---------------- State ---------------- */
 let results = {};
 let league = "A", view = "table", admin = false, backend = null;
-let fxMode = "round", fxPair = null;
+let fxMode = "pair", fxPair = null;
 const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch{ return d; } },
                 set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} } };
 let myPair = store.get("tondu27-mine", null);
@@ -556,7 +627,8 @@ function outcome(r){
   const aWin = sa>sb;
   return {sa,sb,ga,gb,aWin,pa: aWin?3:(sa===1?1:0), pb: aWin?(sb===1?1:0):3};
 }
-function leagueResults(L){ return Object.entries(results).filter(([id])=>id.startsWith(L+"-")); }
+let cutoff=null, loaded=PREVIEW;   // cutoff: rebuild the table as it stood on an earlier day
+function leagueResults(L){ return Object.entries(results).filter(([id,r])=>id.startsWith(L+"-")&&(!cutoff||(r.on||"")<=cutoff)); }
 
 function standings(L){
   const lg=LEAGUES[L];
@@ -606,6 +678,7 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 /* ---------------- Season track ---------------- */
 function renderSeason(){
   const now=today(), s=SEASON.start, e=SEASON.end, span=e-s;
+  document.body.classList.toggle("compact",now>=s);
   const p=Math.max(0,Math.min(1,(now-s)/span));
   const cps=SEASON.checkpoints.map(c=>`<i class="cp ${now>c.date?"done":""}" style="left:${((c.date-s)/span*100).toFixed(2)}%"><span>${c.n}</span></i>`).join("");
   let msg;
@@ -634,13 +707,83 @@ function checkpointNote(P){
   const now=today(); if(now<SEASON.start) return `<div class="cp-note">Target: <b>2 played by the end of January</b>.</div>`;
   const next=SEASON.checkpoints.find(c=>now<=c.date); const passed=[...SEASON.checkpoints].reverse().find(c=>now>c.date);
   const behind = passed && P<passed.n;
-  if(!next) return `<div class="cp-note ${P<10?"behind":""}"><b>${P} played</b>. Every match must be played by Friday 30 April.</div>`;
+  if(!next) return `<div class="cp-note ${P<LEAGUES[league].pairs.length-1?"behind":""}"><b>${P} played</b>. Every match must be played by Friday 30 April.</div>`;
   return `<div class="cp-note ${behind?"behind":""}"><b>${P} played.</b> Target: ${next.n} by the ${next.label}${behind?`. Behind the ${passed.label} checkpoint.`:"."}</div>`;
 }
+/* ---------------- Your pair ---------------- */
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+function verdict(rows,k,lg){
+  const me=rows[k], n=rows.length, gap=i=>Math.abs(rows[i].Pts-me.Pts);
+  const off=(g,what)=>g?`<b>${plural(g,"point")}</b> ${what}`:null;
+  if(!me.P) return `You haven't played yet. <b>Book your first match.</b>`;
+  if(k===0) return (off(gap(1),"clear at the top")||"<b>Top</b>, level on points with second")+".";
+  if(lg.up&&k<lg.up) return `In a promotion place, ${off(gap(lg.up),"clear of the chasers")||"<b>level on points</b> with the chasers"}.`;
+  if(lg.down&&k>=n-lg.down) return (off(gap(n-lg.down-1),"from safety")||"In the bottom two, but <b>level on points</b> with safety")+".";
+  const t=lg.up?lg.up-1:0, goal=lg.up?"promotion":"the top";
+  const up=off(gap(t),`off ${goal}`)||`<b>Level on points</b> with ${lg.up?"a promotion place":"the leaders"}`;
+  const down=lg.down?(off(gap(n-lg.down),"clear of the bottom two")||"<b>level on points</b> with the bottom two"):"";
+  return up+(down?`, ${down}`:"")+".";
+}
+function renderMe(animate=false){
+  const el=$("#me"); el.hidden=!loaded; if(!loaded) return;
+  if(!myPair||!LEAGUES[myPair[0]]?.pairs[+myPair.slice(1)]){
+    el.innerHTML=`<h2>Which pair are you?</h2><p>See your position, your run-in and who you still have to play.</p>
+      <div class="pair-pick"><select id="mePick" aria-label="Choose your pair"><option value="">Choose your pair</option>${["A","B","C"].map(L=>`<optgroup label="League ${L}">${LEAGUES[L].pairs.map(p=>`<option value="${p.id}">${esc(p.players.join(" & "))}</option>`).join("")}</optgroup>`).join("")}</select></div>`;
+    $("#mePick").onchange=e=>choosePair(e.target.value); return;
+  }
+  const L=myPair[0], lg=LEAGUES[L], rows=standings(L), k=rows.findIndex(r=>r.p.id===myPair), r=rows[k], total=rows.length-1, left=total-r.P;
+  const any=leagueResults(L).length>0, ord=ordinal(r.rank);
+  const pips=Array.from({length:total},(_,i)=>{const g=r.games[i]; return g?`<i class="${g.bonus?"B":g.res}" style="--k:${i}">${g.res==="W"?"W":g.bonus?"L+1":"L"}</i>`:`<i style="--k:${i}"></i>`;}).join("");
+  const won=r.W?`Won ${r.W}, lost ${r.Lo}`:r.Lo?`Lost ${r.Lo}`:"";
+  el.innerHTML=`<div class="me-top" ${any?"":'style="grid-template-columns:1fr"'}>${any?`<div class="me-pos" aria-label="${ord}">${r.rank}<sup>${ord.replace(/\d+/,"")}</sup></div>`:""}
+      <div class="me-names">${r.p.players.map(esc).join("<br>")}<small>League ${L}${won?` · ${won}`:""}</small></div>
+      ${any?`<div class="me-pts"><span class="pp">${r.Pts}</span><small>points</small></div>`:""}</div>
+    <p class="me-say">${any?verdict(rows,k,lg):`You have <b>${total} matches</b> to play. Aim for two by the end of January.`}</p>
+    <div class="pips ${animate?"intro-pips":""}" role="img" aria-label="${r.P} of ${total} matches played">${pips}</div>
+    <div class="me-foot"><button id="meLeft">${left?`${left} to play: see who`:"See your results"}</button><button id="meChange">Change pair</button></div>`;
+  $("#meLeft").onclick=()=>{ fxMode="pair"; fxPair=myPair; if(league!==L) setLeague(L); setView("fixtures"); };
+  $("#meChange").onclick=()=>choosePair(null);
+  if(animate) countUp(el);
+}
+function choosePair(id){ myPair=id||null; store.set("tondu27-mine",myPair); renderMe(true); if(myPair) setLeague(myPair[0]); else render(); }
+
+/* ---------------- The race: position week by week ---------------- */
+let racePick=null, raceSeen={};
+function raceHTML(rows){
+  const days=leagueResults(league).map(([,r])=>r.on).filter(Boolean).sort(); if(!days.length) return "";
+  const now=today(), cuts=[]; const d=new Date(SEASON.start); d.setDate(d.getDate()+6);
+  const last=days[days.length-1];
+  while(isoDay(d)<last&&d<now){ if(isoDay(d)>=days[0]) cuts.push(isoDay(d)); d.setDate(d.getDate()+7); }
+  cuts.push(null); if(cuts.length<3) return "";
+  const hist={}; for(const c of cuts){ cutoff=c; standings(league).forEach((r,i)=>(hist[r.p.id]=hist[r.p.id]||[]).push(i)); } cutoff=null;
+  const W=330,x0=20,x1=196,rh=29,top=10,n=rows.length,H=top+n*rh+12;
+  const X=i=>x0+(x1-x0)*i/(cuts.length-1), Y=k=>top+k*rh+8;
+  const pick=(racePick&&racePick[0]===league)?racePick:(myPair&&myPair[0]===league)?myPair:rows[0].p.id;
+  const line=h=>h.map((k,i)=>{ if(!i) return `M${X(0)} ${Y(k)}`; const m=(X(i-1)+X(i))/2; return `C${m.toFixed(1)} ${Y(h[i-1])} ${m.toFixed(1)} ${Y(k)} ${X(i).toFixed(1)} ${Y(k)}`; }).join("");
+  const order=[...rows].sort((a,b)=>(a.p.id===pick)-(b.p.id===pick));
+  return `<section class="race raised"><h2>The race</h2><p>Position week by week. Tap a pair to follow them.</p>
+    <svg viewBox="0 0 ${W} ${H}">${rows.map((r,k)=>`<text class="ax" x="0" y="${Y(k)+4}">${k+1}</text>`).join("")}
+    ${order.map(r=>{const h=hist[r.p.id],y=Y(h[h.length-1]); return `<g data-p="${r.p.id}" class="${r.p.id===pick?"on":""}" role="button" tabindex="0" aria-label="Follow ${esc(r.p.players.join(" and "))}">
+      <rect x="${x1-6}" y="${y-14}" width="${W-x1+6}" height="28" fill="transparent"/><path pathLength="1" d="${line(h)}"/><circle cx="${x1}" cy="${y}" r="5.5"/><text x="${x1+11}" y="${y+4}">${esc(r.p.short)}</text></g>`;}).join("")}</svg></section>`;
+}
+function wireRace(el){
+  const rc=el.querySelector(".race"); if(!rc) return;
+  const pick=g=>{ racePick=g.dataset.p; rc.querySelectorAll("g[data-p]").forEach(o=>o.classList.toggle("on",o===g)); g.parentNode.appendChild(g); };
+  rc.querySelectorAll("g[data-p]").forEach(g=>{ g.onclick=()=>pick(g); g.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(g); g.focus(); } }; });
+  if(!reduce&&!raceSeen[league]){ const lg=league; const io=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ raceSeen[lg]=1; rc.classList.add("go"); io.disconnect(); } },{threshold:.35}); io.observe(rc); }
+}
 function renderTable(animate=false){
+  if(!loaded){ $("#view-table").innerHTML=`<p class="loading">Getting the latest scores…</p>`; return; }
   const lg=LEAGUES[league], rows=standings(league), anyPlayed=leagueResults(league).length>0;
   const el=$("#view-table");
   const before=new Map(); el.querySelectorAll(".row").forEach(r=>before.set(r.dataset.id,r.getBoundingClientRect().top));
+  if(!anyPlayed){
+    el.innerHTML=`<div class="seg-sub"><h2>League ${league} line-up</h2><span>${lg.tier}, ${lg.pairs.length} pairs</span></div>
+      <div class="lineup">${lg.pairs.map(p=>`<button data-id="${p.id}" class="${myPair===p.id?"mine":""}"><span>${esc(p.players[0])}<small>${esc(p.players[1])}</small></span><em>${myPair===p.id?"You":"Opponents"}</em></button>`).join("")}</div>${legendHTML(lg,true)}`;
+    el.querySelectorAll(".lineup button").forEach((b,k)=>{ b.onclick=()=>{ fxMode="pair"; fxPair=b.dataset.id; setView("fixtures"); };
+      if(animate&&!reduce) b.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:520,delay:120+k*45,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}); });
+    return;
+  }
   const n=rows.length;
   const total = lg.pairs.length*(lg.pairs.length-1)/2;
   el.innerHTML = `
@@ -676,7 +819,9 @@ function renderTable(animate=false){
       </div>`;}).join("")}
     </div>
     ${legendHTML(lg,anyPlayed)}
-    ${latestHTML()}`;
+    ${latestHTML()}
+    ${raceHTML(rows)}`;
+  wireRace(el);
   // Motion: glide rows to new places, flash changed rows
   const rowsEls=el.querySelectorAll(".row");
   rowsEls.forEach((r,k)=>{
@@ -766,7 +911,7 @@ function renderFixtures(){
       <button role="tab" data-mode="pair" aria-selected="${fxMode==="pair"}">By pair</button></div></div>${body}`;
   el.querySelectorAll("#fxSeg button").forEach(b=>b.onclick=()=>{fxMode=b.dataset.mode; renderFixtures();});
   const sel=el.querySelector("#pairSelect"); if(sel) sel.onchange=()=>{fxPair=sel.value; renderFixtures();};
-  const mb=el.querySelector("#mineBtn"); if(mb) mb.onclick=()=>{ myPair = myPair===fxPair?null:fxPair; store.set("tondu27-mine",myPair); renderFixtures(); toast(myPair?"Your pair is highlighted in the table":"Highlight removed"); };
+  const mb=el.querySelector("#mineBtn"); if(mb) mb.onclick=()=>{ myPair = myPair===fxPair?null:fxPair; store.set("tondu27-mine",myPair); renderMe(); renderFixtures(); toast(myPair?"Your pair is highlighted in the table":"Highlight removed"); };
   el.querySelectorAll("button.match").forEach(b=>b.onclick=()=>openScore(b.dataset.match));
 }
 
@@ -818,16 +963,16 @@ function setLeague(L, fromUser){
   syncHash();
 }
 function setView(v){
-  view=v;
+  view=v; document.body.classList.toggle("inner",v!=="table");
   document.querySelectorAll(".view").forEach(s=>s.hidden = s.id!==`view-${v}`);
   document.querySelectorAll(".nav button").forEach(b=>b.dataset.view===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   $("#switchBar").style.display = v==="rules"?"none":"";
   render(); syncHash();
-  const sb=$("#switchBar"); window.scrollTo({top: v==="table"?0:Math.min(window.scrollY, sb.offsetTop), behavior:"instant"});
+  window.scrollTo({top:0, behavior:"instant"});
 }
 function syncHash(){ const h = view==="rules"?"rules":`${view}-${league.toLowerCase()}`; if(location.hash!=="#"+h) history.replaceState(null,"","#"+h); }
 function readHash(){ const m=location.hash.slice(1).match(/^(table|fixtures)-([abc])$/); if(m){view=m[1];league=m[2].toUpperCase();} else if(location.hash==="#rules") view="rules"; }
-function render(){ if(view==="table") renderTable(); else if(view==="fixtures") renderFixtures(); else renderRules(); }
+function render(){ renderMe(); if(view==="table") renderTable(); else if(view==="fixtures") renderFixtures(); else renderRules(); }
 
 /* ---------------- Sheets ---------------- */
 function openDlg(d){ d.classList.remove("closing"); d.showModal(); }
@@ -955,12 +1100,14 @@ $("#fab").onclick=openPicker;
 $("#resetPreviewBtn").onclick=()=>{ backend.reset(); closeDlg($("#lockDlg")); toast("Sample scores reset"); };
 
 /* ---------------- Backends ---------------- */
-function onResults(){ render(); }
+function onResults(){ const first=!loaded; loaded=true; if(first){ renderMe(true); if(view==="table") renderTable(true); else render(); } else render(); }
 function previewBackend(){
-  const KEY="tondu27-preview-results";
+  const KEY="tondu27-v2-preview";
   results = store.get(KEY,null) || sampleResults();
   const persist=()=>store.set(KEY,results);
-  $("#previewStrip").hidden=false; $("#hero").classList.add("has-preview"); $("#resetPreviewBtn").hidden=false;
+  $("#previewStrip").hidden=false; $("#replay").onclick=()=>runIntro(true);
+  document.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{ const mid=b.dataset.demo==="mid"; CFG.today=mid?"2027-03-12":"2026-12-22"; results=mid?sampleResults():{}; prevPts={}; raceSeen={};
+    document.querySelectorAll("[data-demo]").forEach(o=>o.setAttribute("aria-pressed",o===b)); renderSeason(); setView("table"); renderMe(true); renderTable(true); }); $("#hero").classList.add("has-preview"); $("#resetPreviewBtn").hidden=false;
   return {
     save:async(id,v)=>{ results={...results,[id]:v}; persist(); onResults(); },
     clear:async id=>{ const r={...results}; delete r[id]; results=r; persist(); onResults(); },
@@ -978,11 +1125,15 @@ function sampleResults(){
       const pA=0.5+(strength(a)-strength(b));
       const sets=[]; for(let s=0;s<3;s++){ const aw=rnd()<pA; const sc=(s===2?THIRD_SCORES:SET_SCORES)[Math.floor(rnd()*(s===2?8:7))]; sets.push(aw?[sc[0],sc[1]]:[sc[1],sc[0]]); }
       const d=new Date(Math.min(new Date(2027,3,28).getTime(), base.getTime()+ (k*11+Math.floor(rnd()*9))*864e5));
+      if(d>today()) return;
       out[matchId(L,a,b)]={s:sets,on:isoDay(d),at:d.getTime()};
     }));
   }
   return out;
 }
+// With no signal Firebase waits silently, so say so instead of letting a score look saved
+async function confirmed(p){ const t=setTimeout(()=>toast("Still sending. Keep the app open."),5000); try{ return await p; } finally{ clearTimeout(t); } }
+function noScores(){ if(loaded) return toast("Live scores are unavailable right now"); const l=$(".loading"); if(l) l.textContent="Scores can't load right now. Check your connection and reopen the page."; }
 async function firebaseBackend(){
   const v="12.19.0";
   const [{initializeApp},A,D]=await Promise.all([
@@ -990,44 +1141,45 @@ async function firebaseBackend(){
     import(`https://www.gstatic.com/firebasejs/${v}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${v}/firebase-database.js`)]);
   const app=initializeApp(CFG.firebase); const auth=A.getAuth(app); const db=D.getDatabase(app);
-  D.onValue(D.ref(db,DB_PATH),snap=>{ results=snap.val()||{}; onResults(); },()=>toast("Live scores are unavailable right now"));
+  D.onValue(D.ref(db,DB_PATH),snap=>{ results=snap.val()||{}; onResults(); },noScores);
   A.onAuthStateChanged(auth,async u=>{
     if(!u) return setAdmin(false);
     try{ const ok=(await D.get(D.ref(db,`admins/${u.uid}`))).val()===true; setAdmin(ok); if(!ok) toast("This login can't edit scores"); }
     catch{ setAdmin(false); }
   });
   return {
-    save:(id,val)=>D.set(D.ref(db,`${DB_PATH}/${id}`),{...val,by:auth.currentUser.uid}),
-    clear:id=>D.remove(D.ref(db,`${DB_PATH}/${id}`)),
+    save:(id,val)=>confirmed(D.set(D.ref(db,`${DB_PATH}/${id}`),{...val,by:auth.currentUser.uid})),
+    clear:id=>confirmed(D.remove(D.ref(db,`${DB_PATH}/${id}`))),
     signIn:pw=>A.signInWithEmailAndPassword(auth,CFG.organiserEmail,pw),
     signOut:()=>A.signOut(auth)
   };
 }
 
 /* ---------------- Intro splash ---------------- */
-function runIntro(){
+function runIntro(again=false){
   const sp=$("#splash"), v=$("#introVid");
-  let seen=false; try{ seen=sessionStorage.getItem("tondu27-intro")==="1"; }catch{}
-  if(reduce || seen || !v) return;
+  let seen=false; try{ seen=localStorage.getItem("tondu27-intro-v2")===isoDay(new Date()); }catch{}
+  if(reduce || (seen&&!again) || !v) return;
+  sp.classList.remove("out"); v.currentTime=0;
   const anim=[...document.querySelectorAll(".intro")];
   anim.forEach(e=>e.classList.remove("intro"));
   sp.hidden=false; document.body.style.overflow="hidden";
   let done=false;
   const finish=()=>{ if(done) return; done=true;
-    try{ sessionStorage.setItem("tondu27-intro","1"); }catch{}
+    try{ localStorage.setItem("tondu27-intro-v2",isoDay(new Date())); }catch{}
     sp.classList.add("out"); document.body.style.overflow="";
     anim.forEach(e=>{ void e.offsetWidth; e.classList.add("intro"); });
-    if(view==="table") renderTable(true);
+    if(loaded){ renderMe(true); if(view==="table") renderTable(true); }
     setTimeout(()=>{ sp.hidden=true; v.pause(); },700);
   };
   const bail=()=>{ if(done) return; done=true; sp.hidden=true; document.body.style.overflow=""; anim.forEach(e=>e.classList.add("intro")); };
-  v.addEventListener("timeupdate",()=>{ if(v.currentTime>=3.25) finish(); });
+  v.addEventListener("timeupdate",()=>{ if(v.currentTime>=3.5) finish(); });
   v.addEventListener("ended",finish);
   v.addEventListener("error",bail);
   sp.addEventListener("click",finish);
   const p=v.play(); if(p&&p.catch) p.catch(bail);
   setTimeout(()=>{ if(!done && v.currentTime<0.1) bail(); },1800);
-  setTimeout(finish,5000);
+  setTimeout(finish,6000);
 }
 
 /* ---------------- Boot ---------------- */
@@ -1043,10 +1195,11 @@ $("#leaguePuck").style.transform=`translateX(${"ABC".indexOf(league)*100}%)`;
 document.querySelectorAll(".view").forEach(s=>s.hidden = s.id!==`view-${view}`);
 document.querySelectorAll(".nav button").forEach(b=>b.dataset.view===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
 $("#switchBar").style.display = view==="rules"?"none":"";
-if(view==="table") renderTable(true); else render();
+document.body.classList.toggle("inner",view!=="table");
+renderMe(true); if(view==="table") renderTable(true); else render();
 runIntro();
 if(!PREVIEW){ try{ localStorage.removeItem("tondu27-preview-results"); }catch{}
-  firebaseBackend().then(b=>backend=b).catch(()=>toast("Live scores are unavailable right now")); }
+  firebaseBackend().then(b=>backend=b).catch(noScores); }
 </script>
 </body>
 </html>
