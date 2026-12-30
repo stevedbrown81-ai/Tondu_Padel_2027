@@ -2032,7 +2032,7 @@ const RAW = {
 };
 const LEAGUES={};for(const L of "ABC")LEAGUES[L]={pairs:RAW[L].map((players,i)=>({i,players}))};
 const parseId=id=>{const [L,a,b]=id.split("-");return{L,a:+a,b:+b}};
-let results={};
+let results={},withdrawn={};
 /* same scoring and ranking as index.html: keep the two in step */
 function outcome(r){
   let sa=0,sb=0,ga=0,gb=0;
@@ -2043,9 +2043,11 @@ function outcome(r){
 let cutoff=null, loaded=false;   // cutoff: rebuild the table as it stood on an earlier day
 function leagueResults(L){ return Object.entries(results).filter(([id,r])=>id.startsWith(L+"-")&&(!cutoff||(r.on||"")<=cutoff)); }
 
+const FIRST=new Date(2027,0,31,23,59);   // until the first checkpoint, or until everyone has played, the table is still forming
+const isEarly=rows=>new Date()<=FIRST&&rows.some(r=>!r.P);
 function standings(L){
   const lg=LEAGUES[L];
-  const rows=lg.pairs.map(p=>({p,P:0,W:0,Lo:0,SF:0,SA:0,GF:0,GA:0,Pts:0,games:[]}));
+  let rows=lg.pairs.map(p=>({p,P:0,W:0,Lo:0,SF:0,SA:0,GF:0,GA:0,Pts:0,games:[]}));
   for(const [id,r] of leagueResults(L)){
     const {a,b}=parseId(id); const o=outcome(r); const A=rows[a], B=rows[b];
     if(!A||!B) continue;
@@ -2056,7 +2058,8 @@ function standings(L){
     B.games.push({when,res:o.aWin?"L":"W",bonus:o.aWin&&o.sb===1,opp:a});
   }
   rows.forEach(r=>{ r.SD=r.SF-r.SA; r.GD=r.GF-r.GA; r.games.sort((x,y)=>x.when<y.when?-1:1); });
-  const primary=(x,y)=>(y.Pts-x.Pts)||(y.SD-x.SD)||(y.GD-x.GD);
+  rows=rows.filter(r=>!withdrawn[L+r.p.i]); const early=isEarly(rows);
+  const primary=(x,y)=>(early?(y.P>0)-(x.P>0):0)||(y.Pts-x.Pts)||(y.SD-x.SD)||(y.GD-x.GD);
   rows.sort((x,y)=>primary(x,y)||x.p.i-y.p.i);
   // Head-to-head among pairs level on points, sets and games
   const out=[]; let i=0;
@@ -2077,7 +2080,7 @@ function standings(L){
     out.push(...grp); i=j;
   }
   const counts={}; out.forEach(r=>counts[r.rank]=(counts[r.rank]||0)+1);
-  out.forEach(r=>r.shared=counts[r.rank]>1);
+  out.forEach(r=>{ r.shared=counts[r.rank]>1; r.waiting=early&&!r.P; }); out.early=early;
   return out;
 }
 
@@ -2092,7 +2095,7 @@ const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const keep=()=>{try{localStorage.setItem(STORE,JSON.stringify(st))}catch{}};
 const num=v=>parseInt(String(v).replace(/[−–]/g,"-"),10)||0;
 const started=L=>leagueResults(L).length>0;
-const ranked=L=>standings(L).map(r=>({i:r.p.i,p:r.P,s:r.SD,g:r.GD,n:r.Pts,pos:(r.shared?"=":"")+r.rank}));
+const ranked=L=>{const o=standings(L),R=o.map(r=>({i:r.p.i,p:r.P,s:r.SD,g:r.GD,n:r.Pts,pos:r.waiting?"–":(r.shared?"=":"")+r.rank}));R.early=o.early;return R};
 
 const cv=$("cv"),main=cv.getContext("2d");let x=main;
 const K={bg:"#081633",card:"#122A60",text:"#F4F6FA",mute:"#A3B0CE",gold:"#F2A53A",red:"#E5534A"};
@@ -2173,6 +2176,7 @@ function filmLaunch(t){
  const c=out(seg(u,2.05,.8));if(c>0){const w=920*c;x.save();x.beginPath();x.roundRect(540-w/2,1150,w,136,20);x.fillStyle=K.card;x.fill();x.clip();rise(st.cta,540,1202,B(30),K.mute,"center",860,seg(u,2.4,.6),24);rise(st.url,540,1252,B(36,700),K.text,"center",860,seg(u,2.52,.6),24);x.restore()}}
 
 function filmTable(t){
+ if(!loaded){scene(548,0);wash(600,900,.6);txt("Scores haven’t loaded",540,640,D(92),K.text,"center",960);txt("Check your connection, then tap Refresh scores.",540,716,B(36),K.mute,"center",960);return}
  const L=st.lg,cut=CUT;if(t<cut)return intro(t);
  const u=t-cut,k=soft(cl(u/9));
  const mv=seg(u,1.2,.75),R=ranked(L),go=started(L),N=R.length;
@@ -2184,7 +2188,7 @@ function filmTable(t){
  COLS.forEach((c,i)=>rise(c[1],cx[i],382,B(25),K.mute,"center",0,hd,20));rise("Pair",136,382,B(25),K.mute,"left",0,hd,20);
  const base=T+N*.1+.55,sg=v=>num(v)>0?"+"+num(v):String(num(v)).replace("-","−");
  x.save();x.beginPath();x.roundRect(48,top,984,h*N,18);x.clip();
- R.forEach((r,i)=>{const p=seg(u,T+(N-1-i)*.1,.7);if(p<=0)return;const e=out(p),y=top+i*h,m=y+h/2,z=!go?0:i<UP[L]?1:i>=N-DOWN[L]?-1:0;
+ R.forEach((r,i)=>{const p=seg(u,T+(N-1-i)*.1,.7);if(p<=0)return;const e=out(p),y=top+i*h,m=y+h/2,z=!go||R.early?0:i<UP[L]?1:i>=N-DOWN[L]?-1:0;
   x.save();x.translate((1-e)*1040,0);x.fillStyle=K.card;x.fillRect(48,y,984,h+1);if(i){x.fillStyle="rgba(244,246,250,.1)";x.fillRect(48,y,984,1.5)}
   if(1-e>.002){const g=x.createLinearGradient(48,0,330,0);g.addColorStop(0,`rgba(242,165,58,${.9*(1-e)})`);g.addColorStop(1,"rgba(242,165,58,0)");x.fillStyle=g;x.fillRect(48,y,300,h)}
   let hot=0;const zp=out(seg(u,base+(z>0?i*.12:.3+(N-1-i)*.12),.55));
@@ -2193,7 +2197,7 @@ function filmTable(t){
   txt(String(num(r.p)),cx[0],m+11,B(31),K.text,"center");txt(sg(r.s),cx[1],m+11,B(31),K.mute,"center");txt(sg(r.g),cx[2],m+11,B(31),K.mute,"center");
   txt(String(Math.round(num(r.n)*out(seg(u,T+(N-1-i)*.1+.25,.9)))),cx[3],m+16,D(48),K.gold,"center");x.restore()});
  if(go){const p=seg(u,base+.9,1.1);if(p>0&&p<1){const c=mix(-100,1180,io(p)),q=x.createLinearGradient(c-140,0,c+140,0);q.addColorStop(0,"rgba(255,240,210,0)");q.addColorStop(.5,"rgba(255,240,210,.34)");q.addColorStop(1,"rgba(255,240,210,0)");x.fillStyle=q;x.fillRect(48,top,984,h)}}
- x.restore();rise(go?KEY[L]:"The table starts moving on Monday 11 January.",64,1298,B(28,500),K.mute,"left",952,seg(u,base+.5,.6),20)}
+ x.restore();rise(go?(R.early?"Early days: promotion and relegation places are marked from 1 February.":KEY[L]):now<new Date(2027,0,11)?"The table starts moving on Monday 11 January.":"No results yet.",64,1298,B(28,500),K.mute,"left",952,seg(u,base+.5,.6),20)}
 function frame(t){x.textBaseline="alphabetic";x.globalAlpha=1;st.tab==="launch"?filmLaunch(t):filmTable(t)}
 
 /* preview */
@@ -2203,10 +2207,25 @@ function draw(){if(busy)return;stopFilm();frame(LEN[st.tab]-.01)}
 function play(){if(busy)return;stopFilm();const s=performance.now(),run=n=>{const t=Math.max(0,(n-s)/1000),E=LEN[st.tab]-.01;frame(Math.min(t,E));if(t<E)raf=requestAnimationFrame(run)};raf=requestAnimationFrame(run)}
 
 /* export: every frame is drawn in full, with motion blur, then encoded */
+// Safari says it supports every H.264 setting, but with some of them it takes frames and never gives any back.
+// So each setting has to turn 12 test frames into video before it is used.
+let encoderCfg=null;
+async function pickEncoder(base){
+ if(encoderCfg)return encoderCfg;
+ const safari=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent)||/iPhone|iPad/.test(navigator.userAgent),rt={latencyMode:"realtime"};
+ const list=[{codec:"avc1.640028"},{codec:"avc1.640028",...rt},{codec:"avc1.4d0028",...rt},{codec:"avc1.42e028"},{codec:"avc1.42e028",...rt}];if(safari)list.push(list.shift());
+ const c=layer(base.width,base.height),g=c.getContext("2d");
+ for(const o of list){const cfg={...base,...o};let e=null,n=0;
+  try{if(!(await VideoEncoder.isConfigSupported(cfg)).supported)continue;
+   let fail;const broke=new Promise((_,r)=>fail=r);broke.catch(()=>{});e=new VideoEncoder({output:()=>n++,error:fail});e.configure(cfg);
+   for(let i=0;i<12;i++){g.fillStyle=`hsl(${i*30} 60% 40%)`;g.fillRect(i*40,i*50,500,500);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/30),duration:33333});e.encode(f,{keyFrame:!i});f.close()}
+   await Promise.race([e.flush(),broke,new Promise((_,r)=>setTimeout(r,4000))]);if(n===12)return encoderCfg=cfg}
+  catch{}finally{try{e?.close()}catch{}}}
+ return null}
 async function film(tell){
  const W=1080,H=1350,FPS=30,N=Math.round(LEN[st.tab]*FPS);
  if(!window.VideoEncoder||!window.Mp4Muxer)throw{code:"old"};
- const cfg={width:W,height:H,bitrate:12e6,framerate:FPS,avc:{format:"avc"}};let ok=null;for(const c of ["avc1.640028","avc1.4d0028","avc1.42e028"]){try{const r=await VideoEncoder.isConfigSupported({...cfg,codec:c});if(r.supported){ok={...cfg,codec:c};break}}catch{}}
+ const ok=await pickEncoder({width:W,height:H,bitrate:12e6,framerate:FPS,avc:{format:"avc"}});
  if(!ok)throw{code:"old"};
  const target=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target,video:{codec:"avc",width:W,height:H,frameRate:FPS},fastStart:"in-memory"});let bad=null;
  const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>bad=e});enc.configure(ok);
@@ -2214,7 +2233,7 @@ async function film(tell){
  try{for(let i=0;i<N;i++){if(bad)throw bad;const t=i/FPS,c=CUT,q=t<c?1:t<c+.7?14:t<(st.tab==="table"?7:5.6)?6:1;x=one.getContext("2d");
    for(let s=0;s<q;s++){frame(Math.min(t+s/q*.55/FPS,LEN[st.tab]-.01));sg.globalAlpha=1/(s+1);sg.drawImage(one,0,0)}
    const f=new VideoFrame(sum,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(f,{keyFrame:i%60===0});f.close();
-   if(i%5===0){main.drawImage(sum,0,0);tell(i/N);await new Promise(r=>setTimeout(r))}while(enc.encodeQueueSize>10)await new Promise(r=>setTimeout(r,8))}
+   if(i%5===0){main.drawImage(sum,0,0);tell(i/N);await new Promise(r=>setTimeout(r))}const w=performance.now();while(enc.encodeQueueSize>10){if(bad)throw bad;if(performance.now()-w>3e4){encoderCfg=null;throw{code:"stall"}}await new Promise(r=>setTimeout(r,8))}}
   await enc.flush();if(bad)throw bad;mux.finalize();return new Blob([target.buffer],{type:"video/mp4"})}
  finally{x=main;try{enc.close()}catch{}}}
 
@@ -2226,9 +2245,12 @@ for(const [id,k] of [["tabs","tab"],["modes","mode"],["lg","lg"]])$(id).onclick=
 for(const k of ["day","cta","url","when"])$(k).oninput=e=>{st[k]=e.target.value;sync()};
 /* scores: read only, from the same database the league site uses */
 let failed=false,at=null;
-function status(){const n=leagueResults(st.lg).length,all=Object.keys(results).length,total=RAW[st.lg].length*(RAW[st.lg].length-1)/2;
+function status(){const m=RAW[st.lg].filter((_,i)=>!withdrawn[st.lg+i]).length,n=leagueResults(st.lg).length,total=m*(m-1)/2,wait=st.tab==="table"&&!loaded;
+ if(!busy)for(const b of ["save","again","still"])$(b).disabled=wait;
  $("live").textContent=failed?"Scores can’t load right now. Check your connection, then tap Refresh scores.":!loaded?"Loading scores from the league site…":`Live from the league site, checked at ${at}. League ${st.lg}: ${n} of ${total} matches played.`}
-async function load(){try{const f=await fetch((window.TONDU_CONFIG?.firebase?.databaseURL||"https://tondu-padel-league-2027-default-rtdb.europe-west1.firebasedatabase.app")+"/seasons/2027/results.json",{cache:"no-store"});if(!f.ok)throw 0;results=await f.json()||{};loaded=true;failed=false;at=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}catch{failed=true}status();return!failed}
+async function load(){try{const db=(window.TONDU_CONFIG?.firebase?.databaseURL||"https://tondu-padel-league-2027-default-rtdb.europe-west1.firebasedatabase.app")+"/seasons/2027/",f=await fetch(db+"results.json",{cache:"no-store"});if(!f.ok)throw 0;const got=await f.json()||{};
+ const w=await fetch(db+"withdrawn.json",{cache:"no-store"});if(!w.ok&&w.status!==401&&w.status!==403)throw 0;withdrawn=w.ok?await w.json()||{}:{};   // refused until the new database rules are published
+ results=Object.fromEntries(Object.entries(got).filter(([id])=>{const {L,a,b}=parseId(id);return!withdrawn[L+a]&&!withdrawn[L+b]}));loaded=true;failed=false;at=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}catch{failed=true}status();return!failed}
 $("refresh").onclick=async()=>{const b=$("refresh");b.disabled=true;await load();b.disabled=false;if(st.tab==="table")calm?draw():play()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!busy)load().then(()=>{if(!raf)draw()})});
 
@@ -2239,13 +2261,13 @@ async function give(blob,name){const f=new File([blob],name,{type:blob.type});if
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 async function save(kind){const n=$("note");if(busy)return;
  if(st.tab==="table"&&!(ready&&kind==="mp4")){n.textContent="Checking the latest scores…";if(!await load()){n.textContent="The scores didn’t load, so nothing was saved. Try Refresh scores.";return}}
- const sig=JSON.stringify([st,results]),panel=document.querySelector(".app>div:last-child");
+ const sig=JSON.stringify([st,results,withdrawn]),panel=document.querySelector(".app>div:last-child");
  try{let data;if(kind==="png"){draw();data=await new Promise(r=>cv.toBlob(r,"image/png"))}
   else if(ready&&ready.sig===sig)data=ready.data;
-  else{stopFilm();busy=true;panel.classList.add("busy");for(const b of ["save","again","still"])$(b).disabled=true;data=await film(p=>n.textContent=`Making your video: ${Math.round(p*100)}%. Keep this page open.`);ready={sig,data};if(touch){n.textContent="Your video is made. Tap Save video to save or share it.";return}}
+  else{stopFilm();busy=true;panel.classList.add("busy");for(const b of ["save","again","still"])$(b).disabled=true;data=await film(p=>n.textContent=`Making your video: ${Math.round(p*100)}%. Keep this page open and in front.`);ready={sig,data};if(touch){n.textContent="Your video is made. Tap Save video to save or share it.";return}}
   busy=false;await give(data,base()+"."+kind);n.textContent="Saved. It’s ready for the Instagram feed."}
- catch(e){n.textContent=e?.code==="old"?"This browser can’t make the video. Try the latest Safari or Chrome.":e?.name==="AbortError"?"Save cancelled.":"That didn’t save. Try again."}
- finally{busy=false;panel.classList.remove("busy");for(const b of ["save","again","still"])$(b).disabled=false;draw()}}
+ catch(e){n.textContent=e?.code==="old"?"This browser can’t make the video. Try the latest Safari or Chrome.":e?.code==="stall"?"The video stopped part way. Keep this page in front and try again.":e?.name==="AbortError"?"Save cancelled.":"That didn’t save. Try again."}
+ finally{busy=false;panel.classList.remove("busy");status();draw()}}
 $("save").onclick=()=>save("mp4");$("still").onclick=()=>save("png");$("again").onclick=play;
 window.__film={frame,film};
 st.when="Standings at "+now.toLocaleDateString("en-GB",{day:"numeric",month:"long"});
